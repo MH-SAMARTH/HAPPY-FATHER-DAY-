@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Papa Tribute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@300;400;500;700;800&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0c0a;
+      --text: #f8efe8;
+      --muted: #d8c7bb;
+      --gold: #f2c078;
+      --gold-2: #ffdfb4;
+      --rose: #c98a73;
+      --shadow: 0 20px 60px rgba(0,0,0,0.35);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(242,192,120,0.18), transparent 35%),
+        radial-gradient(circle at top right, rgba(201,138,115,0.18), transparent 30%),
+        linear-gradient(135deg, #120e0c 0%, #1b1512 45%, #0e0b09 100%);
+      overflow-x: hidden;
+      /* ✅ NO overflow:hidden here */
+      animation: pageDrift 18s ease-in-out infinite alternate;
+    }
+
+    /* ✅ OVERLAY FIXED FULLSCREEN */
+    .overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(8,8,8,0.95), rgba(25,18,14,0.98));
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+      padding: 24px;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .overlay-card {
+      width: min(92vw, 600px);
+      text-align: center;
+      padding: 48px 28px 40px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.06);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overlay-card::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: radial-gradient(circle, rgba(242,192,120,0.18), transparent 42%);
+      animation: pulse 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .small {
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-2);
+      font-size: 0.82rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-word {
+      margin: 18px 0 12px;
+      font-family: 'Tiro Devanagari Marathi', serif;
+      font-size: clamp(2.8rem, 9vw, 6rem);
+      line-height: 1;
+      color: #fff4ea;
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 0 28px rgba(242,192,120,0.25);
+      animation: titleGlow 4s ease-in-out infinite;
+    }
+
+    .overlay-text {
+      max-width: 30ch;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.8;
+      position: relative;
+      z-index: 1;
+    }
+
+    .reveal-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      border: none;
+      background: linear-gradient(135deg, #ffe39c, #f5b15b, #ff8f70);
+      background-size: 200% 200%;
+      color: #24180f;
+      padding: 16px 36px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(242,192,120,0.55), 0 0 42px rgba(255,143,112,0.28);
+      animation: btnPulse 2.8s ease-in-out infinite, btnShift 5s linear infinite;
+      outline: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .music-note {
+      position: fixed;
+      font-size: 1.2rem;
+      opacity: 0.25;
+      animation: floatUp linear infinite;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: min(1100px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 80px;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      align-items: center;
+      padding: 40px 0 24px;
+    }
+
+    .hero-box {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: stretch;
+    }
+
+    .glass {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.11);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      animation: panelFloat 7s ease-in-out infinite;
+    }
+
+    .hero-copy { padding: 34px; }
+
+    .tag {
+      display: inline-flex;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(242,192,120,0.12);
+      color: var(--gold-2);
+      border: 1px solid rgba(242,192,120,0.25);
+      font-size: 0.92rem;
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-family: 'Tiro Devanagari Marathi', serif;
+      font-size: clamp(2.2rem, 6vw, 4.8rem);
+      line-height: 1.08;
+      font-weight: 400;
+      animation: titleGlow 4s ease-in-out infinite;
+    }
+
+    .lead {
+      font-size: 1.06rem;
+      color: var(--muted);
+      line-height: 1.9;
+      max-width: 58ch;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .btn {
+      padding: 13px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--gold), #f6b55f);
+      color: #2c1d11;
+      border: none;
+    }
+
+    .hero-side {
+      padding: 26px;
+      display: grid;
+      align-content: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-side::before {
+      content: "";
+      position: absolute;
+      inset: auto -10% -20% auto;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(242,192,120,0.2), transparent 65%);
+      filter: blur(8px);
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      animation: cardFloat 6s ease-in-out infinite;
+    }
+
+    .stat:nth-child(2) { animation-delay: 0.6s; }
+    .stat:nth-child(3) { animation-delay: 1.2s; }
+    .stat:nth-child(4) { animation-delay: 1.8s; }
+
+    .stat strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--gold-2);
+      margin-bottom: 6px;
+    }
+
+    section { padding: 28px 0; animation: fadeUp 0.9s ease both; }
+
+    .section-title {
+      margin-bottom: 18px;
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      font-family: 'Tiro Devanagari Marathi', serif;
+      font-weight: 400;
+      animation: titleGlow 4s ease-in-out infinite;
+    }
+
+    .letter { padding: 32px; line-height: 2; font-size: 1.06rem; }
+
+    .typed-line {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.8s ease;
+      margin: 14px 0;
+      color: #f6ece3;
+    }
+
+    .typed-line.show { opacity: 1; transform: translateY(0); }
+    .typed-line.highlight { color: var(--gold-2); font-weight: 700; }
+
+    .handwritten {
+      font-family: 'Tiro Devanagari Marathi', serif;
+      font-size: 1.16rem;
+      letter-spacing: 0.02em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      padding: 24px;
+      min-height: 170px;
+      transition: transform 0.35s ease, background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      cursor: pointer;
+      animation: cardFloat 6s ease-in-out infinite;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.6s; }
+    .card:nth-child(3) { animation-delay: 1.2s; }
+    .card:nth-child(4) { animation-delay: 1.8s; }
+
+    .card:hover, .card.active {
+      transform: translateY(-8px) scale(1.02);
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(242,192,120,0.34);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.24);
+    }
+
+    .card h3 { margin: 0 0 10px; font-size: 1.2rem; color: var(--gold-2); }
+    .card p { margin: 0; color: var(--muted); line-height: 1.8; }
+
+    .photo-wrap { padding: 24px; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .photo {
+      aspect-ratio: 4 / 5;
+      border-radius: 22px;
+      overflow: hidden;
+      position: relative;
+      border: 1px dashed rgba(255,255,255,0.18);
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(242,192,120,0.08));
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 14px;
+      color: var(--muted);
+      animation: photoGlow 7s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo span { font-size: 0.95rem; line-height: 1.7; position: relative; z-index: 1; }
+
+    .reveal-mask {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(10,10,10,0.45);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      color: #fff6ef;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+      z-index: 2;
+    }
+
+    .reveal-photo.revealed .reveal-mask { opacity: 0; visibility: hidden; }
+
+    .final {
+      padding: 38px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .final::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(242,192,120,0.17), transparent 40%);
+      pointer-events: none;
+    }
+
+    .final h2 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-family: 'Tiro Devanagari Marathi', serif;
+      font-weight: 400;
+      animation: titleGlow 4s ease-in-out infinite;
+    }
+
+    .final p { margin: 12px auto; max-width: 36ch; color: var(--muted); line-height: 1.9; font-size: 1.04rem; }
+
+    .signature { margin-top: 22px; color: var(--gold-2); font-size: 1.08rem; font-weight: 700; }
+
+    .audio-box { margin-top: 16px; color: #d7cabf; font-size: 0.92rem; }
+
+    .floating-heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 18px;
+      opacity: 0.25;
+      animation: heartRise linear forwards;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #listenPoemBtn {
+      box-shadow: 0 0 18px rgba(242,192,120,0.55), 0 0 42px rgba(255,143,112,0.25);
+      animation: btnPulse 2.8s ease-in-out infinite, btnShift 5s linear infinite;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(20px); opacity: 0; }
+      10% { opacity: 0.25; }
+      to { transform: translateY(-110vh); opacity: 0; }
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes heartRise {
+      from { transform: translateY(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.28; }
+      to { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+    }
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes photoGlow {
+      0%, 100% { box-shadow: 0 0 0 rgba(242,192,120,0); }
+      50% { box-shadow: 0 0 28px rgba(242,192,120,0.12); }
+    }
+    @keyframes titleGlow {
+      0%,100% { text-shadow: 0 0 18px rgba(242,192,120,0.18); }
+      50% { text-shadow: 0 0 34px rgba(242,192,120,0.34); }
+    }
+    @keyframes btnPulse {
+      0%,100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.03); }
+    }
+    @keyframes btnShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes pageDrift {
+      0% { filter: saturate(1) brightness(1); }
+      100% { filter: saturate(1.08) brightness(1.02); }
+    }
+    @keyframes panelFloat {
+      0%,100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 860px) {
+      .hero-box, .grid, .photo-grid { grid-template-columns: 1fr; }
+      .hero { min-height: 0; padding-top: 60px; }
+      .hero-copy, .hero-side, .letter, .photo-wrap, .final { padding: 24px; }
+      .container { width: min(100% - 20px, 1100px); }
+      .overlay-card { padding: 36px 18px 32px; }
+      h1 { font-size: clamp(2rem, 10vw, 3.2rem); }
+      .lead, .final p, .card p { font-size: 0.98rem; }
+      .actions { flex-direction: column; }
+      .btn { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="overlay" id="overlay">
+    <div class="overlay-card">
+      <div class="small">Father's Day Special</div>
+      <div class="hero-word">Papa</div>
+      <p class="overlay-text">ही एक छोटीशी भावना... तुमच्यासाठी. स्पर्श करा आणि माझ्या मनातलं प्रेम, आदर आणि कृतज्ञता अनुभवून घ्या.</p>
+      <button class="reveal-btn" id="revealBtn">स्पर्श करा</button>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="./reveal-music.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="poemAudio">
+    <source src="./poem-music.mp3" type="audio/mpeg">
+  </audio>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-box">
+        <div class="hero-copy glass">
+          <span class="tag">पप्पांसाठी खास</span>
+          <h1>तुम्ही आहात म्हणून<br>मी मोठी स्वप्नं पाहू शकतो.</h1>
+          <p class="lead">
+            पप्पा, तुमचा न बोलता दिलेला आधार, तुमचा माझ्यावरचा विश्वास आणि माझ्या प्रत्येक नवीन विचाराला दिलेली साथ हीच माझ्या आयुष्याची खरी ताकद आहे.
+            हे पान माझ्या मनातून थेट तुमच्यासाठी.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#letter">माझं मन वाचा</a>
+            <a class="btn" href="#memories">आपल्या आठवणी</a>
+          </div>
+        </div>
+
+        <div class="hero-side glass">
+          <div class="stat">
+            <strong>माझी ताकद</strong>
+            तुमचा विश्वास माझ्या प्रत्येक पावलामागे उभा आहे.
+          </div>
+          <div class="stat">
+            <strong>माझा आधार</strong>
+            मी अडखळलो की शांतपणे हात धरून उभं करणारे तुम्हीच.
+          </div>
+          <div class="stat">
+            <strong>माझी प्रेरणा</strong>
+            मोठं विचारायला, धाडस करायला आणि पुढे चालत राहायला शिकवणारे तुम्ही.
+          </div>
+          <div class="audio-box">
+        </div>
+      </div>
+    </section>
+
+    <section id="letter">
+      <div class="letter glass">
+        <div class="section-title">प्रिय पप्पा...</div>
+        <div class="typed-line handwritten">पप्पा, माझ्या प्रत्येक स्वप्नामागे तुमचा विश्वास उभा आहे.</div>
+        <div class="typed-line">मी नवीन विचार करायला शिकलो, कारण तुम्ही मला नेहमी साथ दिलीत.</div>
+        <div class="typed-line handwritten">तुम्ही फक्त माझे वडील नाही, तर माझ्या आयुष्याची ताकद आहात.</div>
+        <div class="typed-line">तुमच्या आधारामुळेच मी मोठी स्वप्नं पाहण्याची हिंमत करतो.</div>
+        <div class="typed-line handwritten">बाप आणि मुलगा यांचं नातं शब्दांत नाही, तर विश्वासात जगतं.</div>
+        <div class="typed-line">मी अडखळलो तेव्हा हात धरून उभं करणारे तुम्हीच होतात.</div>
+        <div class="typed-line handwritten">तुमच्या डोळ्यांतील विश्वास पाहूनच मी स्वतःवर विश्वास ठेवायला शिकलो.</div>
+        <div class="typed-line">माझ्या प्रत्येक यशामध्ये तुमच्या त्यागाचा आणि प्रेमाचा वाटा आहे.</div>
+        <div class="typed-line handwritten">तुम्ही माझ्यासाठी नेहमीच एक सुरक्षित सावली आणि जिवंत प्रेरणा राहिलात.</div>
+        <div class="typed-line highlight handwritten">पप्पा, तुमच्यासारखा आधार आयुष्यात असणं, हीच माझी सर्वात मोठी श्रीमंती आहे.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">तुमच्याबद्दल माझ्या मनात</div>
+      <div class="grid">
+        <div class="card glass">
+          <h3>विश्वास</h3>
+          <p>माझ्या कल्पना कितीही वेगळ्या असल्या तरी तुम्ही त्या आधी ऐकून घेतलात, समजून घेतलात आणि मला माझं स्वतःचं आकाश शोधायला दिलंत.</p>
+        </div>
+        <div class="card glass">
+          <h3>साथ</h3>
+          <p>प्रत्येक कठीण क्षणी तुमचा शांत आधार माझ्यासाठी सर्वात मोठं धैर्य ठरलं आहे. तुमच्या उपस्थितीमुळे भीती कमी होते.</p>
+        </div>
+        <div class="card glass">
+          <h3>प्रेरणा</h3>
+          <p>कष्ट, प्रामाणिकपणा आणि कुटुंबासाठी जगणं म्हणजे काय, हे मी पुस्तकांतून नाही तर तुमच्या आयुष्यातून शिकलो.</p>
+        </div>
+        <div class="card glass">
+          <h3>नातं</h3>
+          <p>आपलं नातं रोज बोललेल्या शब्दांनी नाही, तर न बोलताही जाणवणाऱ्या प्रेमाने, आदराने आणि विश्वासाने जुळलेलं आहे.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="memories">
+      <div class="photo-wrap glass">
+        <div class="section-title">आपल्या आठवणी</div>
+        <div class="photo-grid">
+          <div class="photo reveal-photo"><div class="reveal-mask">टॅप करून फोटो उघडा</div><span>image1.jpg</span></div>
+          <div class="photo reveal-photo"><div class="reveal-mask">टॅप करून फोटो उघडा</div><span>image2.jpg</span></div>
+          <div class="photo reveal-photo"><div class="reveal-mask">टॅप करून फोटो उघडा</div><span>image3.jpg</span></div>
+          <div class="photo reveal-photo"><div class="reveal-mask">टॅप करून फोटो उघडा</div><span>image4.jpg</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="final glass">
+        <h2>तुम्ही आहात म्हणून मी आहे.</h2>
+        <p>पप्पा, तुमचा मुलगा असणं हेच माझं सर्वात मोठं भाग्य आहे. तुमचं प्रेम, तुमचा विश्वास आणि तुमची सावली माझ्या आयुष्याचा खरा आधार आहे.</p>
+        <p>तुम्ही माझ्यासाठी फक्त बाबा नाही... तुम्ही माझी हिंमत, माझी दिशा आणि माझं घर आहात.</p>
+        <button class="btn primary" id="listenPoemBtn" type="button">कविता ऐका</button>
+        <div class="signature">तुमचा मुलगा ❤️</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const overlay = document.getElementById('overlay');
+    const revealBtn = document.getElementById('revealBtn');
+    const bgMusic = document.getElementById('bgMusic');
+    const poemAudio = document.getElementById('poemAudio');
+    const listenPoemBtn = document.getElementById('listenPoemBtn');
+    const lines = document.querySelectorAll('.typed-line');
+    const cards = document.querySelectorAll('.card');
+    const photoSlots = document.querySelectorAll('.photo');
+
+    // Lock scroll until reveal
+    document.body.style.overflow = 'hidden';
+
+    const imageNames = ['image1.jpg','image2.jpg','image3.jpg','image4.jpg'];
+    imageNames.forEach((name, index) => {
+      const img = new Image();
+      img.src = './' + name;
+      img.onload = () => {
+        const slot = photoSlots[index];
+        const mask = slot.querySelector('.reveal-mask');
+        const label = slot.querySelector('span');
+        slot.innerHTML = '';
+        slot.appendChild(img);
+        if (mask) slot.appendChild(mask);
+        if (label) slot.appendChild(label);
+      };
+    });
+
+    function startExperience() {
+      overlay.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+      bgMusic.play().catch(() => {});
+      revealBtn.disabled = true;
+      setTimeout(showLines, 700);
+      burstHearts();
+    }
+
+    revealBtn.addEventListener('click', startExperience);
+
+    function showLines() {
+      lines.forEach((line, i) => {
+        setTimeout(() => line.classList.add('show'), i * 900);
+      });
+    }
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        cards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        createHeart();
+      });
+    });
+
+    photoSlots.forEach(slot => {
+      slot.addEventListener('click', () => {
+        slot.classList.add('revealed');
+        createHeart();
+      });
+    });
+
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'floating-heart';
+      heart.textContent = Math.random() > 0.5 ? '❤' : '✨';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (Math.random() * 3 + 5) + 's';
+      heart.style.fontSize = (Math.random() * 10 + 16) + 'px';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }
+
+    function burstHearts() {
+      for (let i = 0; i < 20; i++) setTimeout(createHeart, i * 180);
+    }
+
+    function createMusicNotes() {
+      for (let i = 0; i < 12; i++) {
+        const note = document.createElement('div');
+        note.className = 'music-note';
+        note.textContent = Math.random() > 0.5 ? '♪' : '♩';
+        note.style.left = Math.random() * 100 + 'vw';
+        note.style.bottom = '-20px';
+        note.style.animationDuration = (Math.random() * 7 + 8) + 's';
+        note.style.animationDelay = (Math.random() * 6) + 's';
+        document.body.appendChild(note);
+      }
+    }
+
+    createMusicNotes();
+
+    listenPoemBtn.addEventListener('click', () => {
+      bgMusic.pause();
+      poemAudio.currentTime = 0;
+      poemAudio.play().catch(() => {});
+    });
+  </script>
+</body>
+</html>
